@@ -7,11 +7,13 @@ jobs:
       - env:
           P8: ${{ secrets.ASC_KEY_P8 }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          SKID: ${{ secrets.ASC_KEY_ID }}
         run: |
           pip install -q pyjwt cryptography
           body=$(printf '%s' "$P8" | tr -d '\r' | sed -e 's/-----[A-Z ]*-----//g' | tr -cd 'A-Za-z0-9+/=')
           { echo "-----BEGIN PRIVATE KEY-----"; printf '%s' "$body" | fold -w 64; echo; echo "-----END PRIVATE KEY-----"; } > k.p8
-          for kid in 76HQ38CSLY 2AZC53KUWX; do
+          echo "secret id length ${#SKID}, matches new: $([ "$SKID" = 76HQ38CSLY ] && echo yes || echo no)"
+          for kid in "$SKID" 76HQ38CSLY; do
             t=$(python3 -c "import jwt,time,sys;print(jwt.encode({'iss':sys.argv[1],'iat':int(time.time()),'exp':int(time.time())+600,'aud':'appstoreconnect-v1'},open('k.p8').read(),algorithm='ES256',headers={'kid':sys.argv[2]}))" "$ISSUER" $kid)
             code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $t" https://api.appstoreconnect.apple.com/v1/apps?limit=1)
             echo "key $kid -> HTTP $code"
