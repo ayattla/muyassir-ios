@@ -69,11 +69,14 @@ jobs:
             -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER" | tail -80
       - name: Export
         env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
-          xcodebuild -exportArchive -archivePath build/Muyassir.xcarchive \
+                    plutil -replace teamID -string "$TEAM" ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :ApplicationProperties:Team string $TEAM" build/Muyassir.xcarchive/Info.plist || true
+xcodebuild -exportArchive -archivePath build/Muyassir.xcarchive \
             -exportOptionsPlist ExportOptions.plist -exportPath build/export \
             -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER" | tail -40
