@@ -45,7 +45,12 @@ jobs:
           KEY: ${{ secrets.ASC_KEY_ID }}
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
-          printf '%s\n' "$P8" > ~/.appstoreconnect/private_keys/AuthKey_$KEY.p8
+          # Rebuild a clean PEM whatever the paste looked like (CRLF, one line, spaces, no header).
+          body=$(printf '%s' "$P8" | tr -d '\r' | sed -e 's/-----[A-Z ]*-----//g' | tr -cd 'A-Za-z0-9+/=')
+          f=~/.appstoreconnect/private_keys/AuthKey_$KEY.p8
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s' "$body" | fold -w 64; echo; echo "-----END PRIVATE KEY-----"; } > "$f"
+          echo "key body length: ${#body}"
+          openssl pkey -in "$f" -noout && echo "key OK" || { echo "::error::ASC_KEY_P8 is not a valid private key. Paste the whole .p8 file again."; exit 1; }
           echo "ASC_KEY_PATH=$HOME/.appstoreconnect/private_keys/AuthKey_$KEY.p8" >> "$GITHUB_ENV"
       - name: Generate project
         run: brew install xcodegen && xcodegen generate
