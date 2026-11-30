@@ -23,7 +23,7 @@ jobs:
           prep() { xcrun simctl boot "$1" 2>/dev/null; xcrun simctl bootstatus "$1" -b >/dev/null; xcrun simctl ui "$1" appearance light
             xcrun simctl status_bar "$1" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
             xcrun simctl install "$1" "$APP"; xcrun simctl privacy "$1" grant all "$BUNDLE" || true; xcrun simctl location "$1" set 24.7136,46.6753 || true; }
-          snap() { dev=$1 out=$2 wait=$3; shift 3; xcrun simctl launch --terminate-running-process "$dev" "$BUNDLE" "$@" >/dev/null; sleep "$wait"; xcrun simctl io "$dev" screenshot "store-raw/$out.png" >/dev/null; echo "shot $out"; }
+          snap() { dev=$1 out=$2 wait=$3; shift 3; perl -e 'alarm 60; exec @ARGV' xcrun simctl launch --terminate-running-process "$dev" "$BUNDLE" "$@" >/dev/null; sleep "$wait"; perl -e 'alarm 60; exec @ARGV' xcrun simctl io "$dev" screenshot "store-raw/$out.png" >/dev/null; echo "shot $out"; }
           mkdir -p store-raw
 
           for dev in "$IPHONE" "$IPAD"; do
@@ -33,7 +33,8 @@ jobs:
             snap "$dev" "$p-home" 25
             snap "$dev" "$p-study" 25 -cat study
             snap "$dev" "$p-files" 25 -cat files
-            for t in quiz_maker pdf_merge img_convert attendance grades ocr; do snap "$dev" "$p-$t" 25 -tool "$t"; done
+            if [ $p = iphone ]; then T="quiz_maker pdf_merge img_convert attendance grades ocr"; else T="quiz_maker img_convert grades"; fi
+            for t in $T; do snap "$dev" "$p-$t" 25 -tool "$t"; done
             xcrun simctl shutdown "$dev"
           done
       - name: Publish raw shots to the store-raw branch
