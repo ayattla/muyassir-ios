@@ -1,0 +1,40 @@
+name: Store screenshots
+on: workflow_dispatch
+jobs:
+  shots:
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for simulator
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          brew install xcodegen && xcodegen generate
+          xcodebuild -project Muyassir.xcodeproj -scheme Muyassir -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -3
+      - name: Capture
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/Muyassir.app; BUNDLE=com.muyassir.tools
+          pick() { python3 tools/pick_store_sim.py "$@"; }
+          IPHONE=$(pick "iPhone 17 Pro Max" "iPhone 16 Pro Max" "Pro Max"); IPAD=$(pick "iPad Pro 13" "13-inch")
+          xcrun simctl list devices available | grep -E "$IPHONE|$IPAD"
+          prep() { xcrun simctl boot "$1" 2>/dev/null; xcrun simctl bootstatus "$1" -b >/dev/null; xcrun simctl ui "$1" appearance light
+            xcrun simctl status_bar "$1" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+            xcrun simctl install "$1" "$APP"; xcrun simctl privacy "$1" grant all "$BUNDLE" || true; xcrun simctl location "$1" set 24.7136,46.6753 || true; }
+          snap() { dev=$1 out=$2 wait=$3; shift 3; xcrun simctl launch --terminate-running-process "$dev" "$BUNDLE" "$@" >/dev/null; sleep "$wait"; xcrun simctl io "$dev" screenshot "store-raw/$out.png" >/dev/null; echo "shot $out"; }
+          mkdir -p store-raw
+
+          for dev in "$IPHONE" "$IPAD"; do
+            [ "$dev" = "$IPHONE" ] && p=iphone || p=ipad
+            prep "$dev"
+            snap "$dev" "$p-home" 8
+            snap "$dev" "$p-home" 6
+            snap "$dev" "$p-study" 5 -cat study
+            snap "$dev" "$p-files" 5 -cat files
+            for t in quiz_maker pdf_merge img_convert attendance grades ocr; do snap "$dev" "$p-$t" 5 -tool "$t"; done
+            xcrun simctl shutdown "$dev"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-raw
+          path: store-raw/
