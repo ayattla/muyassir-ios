@@ -29,11 +29,11 @@ jobs:
           for dev in "$IPHONE" "$IPAD"; do
             [ "$dev" = "$IPHONE" ] && p=iphone || p=ipad
             prep "$dev"
-            snap "$dev" "$p-home" 8
-            snap "$dev" "$p-home" 6
-            snap "$dev" "$p-study" 5 -cat study
-            snap "$dev" "$p-files" 5 -cat files
-            for t in quiz_maker pdf_merge img_convert attendance grades ocr; do snap "$dev" "$p-$t" 5 -tool "$t"; done
+            snap "$dev" "$p-home" 40
+            snap "$dev" "$p-home" 25
+            snap "$dev" "$p-study" 25 -cat study
+            snap "$dev" "$p-files" 25 -cat files
+            for t in quiz_maker pdf_merge img_convert attendance grades ocr; do snap "$dev" "$p-$t" 25 -tool "$t"; done
             xcrun simctl shutdown "$dev"
           done
       - name: Publish raw shots to the store-raw branch
