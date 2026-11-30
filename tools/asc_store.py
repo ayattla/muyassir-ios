@@ -121,12 +121,18 @@ def rights():
 def age():
     ar = call("GET", f"/v1/appInfos/{INFO}/ageRatingDeclaration")["data"]
     attrs = dict(M["ageRating"])
-    for _ in range(12):
+    for _ in range(30):
         try:
             call("PATCH", f"/v1/ageRatingDeclarations/{ar['id']}",
                  {"data": {"type": "ageRatingDeclarations", "id": ar["id"], "attributes": attrs}})
             return
         except ApiError as e:
+            import re
+            need = re.findall(r"value for the attribute '(\w+)'", str(e))
+            if need:
+                for k in need:
+                    attrs[k] = False
+                continue
             bad = [k for k in attrs if f"/attributes/{k}" in str(e) or f"'{k}'" in str(e) or f'"{k}"' in str(e)]
             if not bad:
                 raise
