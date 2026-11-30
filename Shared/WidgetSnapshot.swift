@@ -8,7 +8,7 @@ struct WidgetSnapshot: Codable {
     var payDate: Date?
     var docDate: Date?
 
-    static let group = "group.com.muyassir.app"
+    static let group = "group.com.muyassir.tools"
     private static var defaults: UserDefaults? { UserDefaults(suiteName: group) }
 
     static func read() -> WidgetSnapshot {

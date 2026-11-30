@@ -20,10 +20,10 @@ targets:
     entitlements:
       path: Muyassir/Resources/Muyassir.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.muyassir.app]
+        com.apple.security.application-groups: [group.com.muyassir.tools]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.muyassir.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.muyassir.tools
         PRODUCT_NAME: Muyassir
         INFOPLIST_FILE: Muyassir/Resources/Info.plist
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -42,7 +42,7 @@ targets:
     entitlements:
       path: MuyassirWidget/MuyassirWidget.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.muyassir.app]
+        com.apple.security.application-groups: [group.com.muyassir.tools]
     info:
       path: MuyassirWidget/Info.plist
       properties:
@@ -51,7 +51,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.muyassir.app.widget
+        PRODUCT_BUNDLE_IDENTIFIER: com.muyassir.tools.widget
         PRODUCT_NAME: MuyassirWidget
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
