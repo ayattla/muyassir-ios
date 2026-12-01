@@ -7,10 +7,23 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageStat
 
 F = "/home/claude/fonts2/plex_{}.ttf"
 BR = {
+    "fanoosi": dict(ink=(12, 60, 45), acc=(15, 107, 79), tint=(225, 243, 234), tint2=(255, 236, 179), gold=(247, 181, 0)),
     "ayattla": dict(ink=(16, 45, 39), acc=(66, 126, 69), tint=(232, 241, 230), tint2=(246, 242, 233), gold=(196, 160, 82)),
     "muyassir": dict(ink=(20, 26, 46), acc=(51, 70, 211), tint=(232, 235, 252), tint2=(255, 241, 214), gold=(245, 166, 35)),
 }
 CAPS = {
+    "fanoosi": [
+        ("home", "عالم فانوسي الملون", "تعلم والعب كل يوم", ["بدون إعلانات", "مجانا"]),
+        ("quiz", "مسابقات وتحديات يومية", "مئات الأسئلة لكل عمر", ["تحدي اليوم"]),
+        ("planets", "كواكب المعرفة", "علوم وتاريخ ولغة ومغامرات", ["اكتشف"]),
+        ("stories", "قصص من القرآن والسيرة", "قصص صحيحة ومشوقة", ["قصة جديدة"]),
+        ("games", "ألعاب تعلمك وأنت تلعب", "حروف وذاكرة وترتيب", ["ممتعة"]),
+        ("journeys", "رحلات تعلم بشهادة", "القرآن والصلاة والسيرة والآداب", ["شهادة إتمام"]),
+        ("garden", "حديقتي تكبر معي", "نجوم وأوسمة وعادات خير", ["إنجازات"]),
+        ("learn", "حروفي وأرقامي", "للصغار خطوة بخطوة", ["للصغار"]),
+        ("islamic", "ركن المسلم", "الأذكار والسيرة والأسماء الحسنى", ["يومي"]),
+        ("ramadan", "فوانيس رمضان", "عمل خير لكل يوم", ["30 فانوس"]),
+    ],
     "ayattla": [
         ("status", "صمم حالة واتساب بثواني", "آية أو ذكر بخلفية جاهزة", ["جاهزة لواتساب", "مجانا"]),
         ("clip", "مقطع تلاوة لحالتك", "تظليل الكلمات مع صوت القارئ", ["ستوري", "واتساب"]),
@@ -69,7 +82,7 @@ def shadow(canvas, box, r, blur, off, alpha):
     canvas.paste((0, 0, 0), (0, 0), sh)
 
 
-def device(canvas, shot, x, y, w, ipad):
+def device(canvas, shot, x, y, w, ipad, island=False):
     """Draw a phone or tablet body with the real screen inside. Returns the body box."""
     sw, sh = shot.size
     rim = int(w * (0.022 if ipad else 0.035))       # black glass border
@@ -97,6 +110,10 @@ def device(canvas, shot, x, y, w, ipad):
     m = Image.new("L", (scr_w, scr_h), 0)
     ImageDraw.Draw(m).rounded_rectangle([0, 0, scr_w - 1, scr_h - 1], rs, fill=255)
     canvas.paste(scr, (x + edge + rim, y + edge + rim), m)
+    if island and not ipad:
+        iw, ih = int(scr_w * 0.30), int(scr_w * 0.085)
+        cx, top = x + w // 2, y + edge + rim + int(scr_w * 0.035)
+        ImageDraw.Draw(canvas).rounded_rectangle([cx - iw // 2, top, cx + iw // 2, top + ih], ih // 2, fill=(0, 0, 0))
     return box
 
 
@@ -131,6 +148,23 @@ def compose(brand, src, title, sub, chips, out, idx):
     b = BR[brand]
     shot = Image.open(src)
     W, H = shot.size
+    if brand == "fanoosi":
+        W, H = 1320, 2868
+        shot = shot.convert("RGB")
+        top = int(shot.height * 0.062)
+        bar_col = shot.getpixel((shot.width // 2, 2))
+        ns = Image.new("RGB", (shot.width, shot.height + top), bar_col)
+        ns.paste(shot, (0, top))
+        dd = ImageDraw.Draw(ns)
+        lum = sum(bar_col) / 3
+        fg = (255, 255, 255) if lum < 140 else (0, 0, 0)
+        fs_ = font("semibold", int(top * 0.27))
+        dd.text((int(shot.width * 0.12), int(top * 0.30)), "9:41", font=fs_, fill=fg)
+        bx = int(shot.width * 0.82)
+        by, bh = int(top * 0.42), int(top * 0.18)
+        dd.rounded_rectangle([bx, by, bx + int(bh * 2.1), by + bh], bh // 3, outline=fg, width=2)
+        dd.rounded_rectangle([bx + 3, by + 3, bx + int(bh * 2.1) - 3, by + bh - 3], bh // 4, fill=fg)
+        shot = ns
     ipad = W / H > 0.6
     c = Image.new("RGB", (W, H), (255, 255, 255))
     d = ImageDraw.Draw(c)
@@ -151,7 +185,7 @@ def compose(brand, src, title, sub, chips, out, idx):
     # device
     dw = int(W * (0.80 if ipad else 0.74))
     dy = ty + int(fs.size * 2.6)
-    device(c, shot, (W - dw) // 2, dy, dw, ipad)
+    device(c, shot, (W - dw) // 2, dy, dw, ipad, island=brand == "fanoosi")
     # chips floating over the device edges
     cs = int(W * (0.022 if ipad else 0.036))
     y = dy + int(H * 0.10)
