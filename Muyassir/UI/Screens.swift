@@ -123,10 +123,12 @@ struct ActivityView: View {
         List {
             Section {
                 Seg(options: ["العمليات", "الملفات", "مشاريعي", "المفضلة"], selection: $tab)
-                Button { plus.paywall = .menu } label: {
-                    Label(plus.active ? "ميسر بلس مفعل" : plus.live ? "اليوم: \(plus.usedToday) من \(Plus.freeOpsPerDay) عمليات مجانية • ميسر بلس" : "ميسر بلس قريبا", systemImage: "crown.fill")
-                        .font(.plex(.caption, .semibold)).frame(maxWidth: .infinity)
-                }.buttonStyle(.borderless)
+                if plus.live || plus.active {
+                    Button { plus.paywall = .menu } label: {
+                        Label(plus.active ? "ميسر بلس مفعل" : plus.live ? "اليوم: \(plus.usedToday) من \(Plus.freeOpsPerDay) عمليات مجانية • ميسر بلس" : "ميسر بلس قريبا", systemImage: "crown.fill")
+                            .font(.plex(.caption, .semibold)).frame(maxWidth: .infinity)
+                    }.buttonStyle(.borderless)
+                }
             }.listRowBackground(Color.clear)
             switch tab {
             case 0:
@@ -199,7 +201,9 @@ struct SettingsView: View {
                     }
                 }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             }
-            Section { PlusCard().listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
+            if plus.live || plus.active {
+                Section { PlusCard().listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
+            }
             Section("المظهر") {
                 Picker("الوضع", selection: $theme) { Text("فاتح").tag("light"); Text("داكن").tag("dark"); Text("حسب الجهاز").tag("system") }.pickerStyle(.segmented)
                 HStack(spacing: 6) { Text("لون التطبيق"); PlusBadge() }

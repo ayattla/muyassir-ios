@@ -203,8 +203,27 @@ def screenshots():
             upload_set(lid, display, files)
 
 
+@step("review contact")
+def review():
+    rv = M.get("review")
+    if not rv:
+        return
+    attrs = {"contactFirstName": rv["first"], "contactLastName": rv["last"], "contactPhone": rv["phone"],
+             "contactEmail": rv["email"], "demoAccountRequired": False, "notes": rv.get("notes", "")}
+    try:
+        cur = call("GET", f"/v1/appStoreVersions/{VER}/appStoreReviewDetail")["data"]
+    except ApiError:
+        cur = None
+    if cur:
+        call("PATCH", f"/v1/appStoreReviewDetails/{cur['id']}",
+             {"data": {"type": "appStoreReviewDetails", "id": cur["id"], "attributes": attrs}})
+    else:
+        call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": attrs,
+             "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": VER}}}}})
+
+
 only = sys.argv[1:]
-for fn in (categories, info_loc, ver_loc, version, rights, age, price, availability, screenshots):
+for fn in (categories, info_loc, ver_loc, version, rights, age, price, availability, screenshots, review):
     if not only or fn.__name__ in only:
         fn()
 print("\n".join(report))
