@@ -23,8 +23,8 @@ jobs:
           rm -f test/widget_test.dart
           python3 ci/patch_ios.py
           flutter pub get
-          flutter build ios --config-only --release --build-number ${{ github.run_number }}
-          cd ios && pod install --repo-update
+          flutter build ios --config-only --no-codesign --release --build-number ${{ github.run_number }}
+          if [ -f ios/Podfile ]; then (cd ios && pod install --repo-update); fi
       - name: Archive
         working-directory: fanoosi/ios
         env:
