@@ -1,0 +1,65 @@
+name: Fanoosi TestFlight
+# Builds فانوسي (Flutter, repo ayattla/rawdah-android) for iPhone/iPad and uploads it to TestFlight.
+on: workflow_dispatch
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ayattla/rawdah-android
+          path: fanoosi
+      - name: Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate the iOS project
+        working-directory: fanoosi
+        run: |
+          flutter create --platforms=ios --org com.rawdah --project-name rawdah .
+          rm -f test/widget_test.dart
+          python3 ci/patch_ios.py
+          flutter pub get
+          flutter build ios --config-only --release --build-number ${{ github.run_number }}
+          cd ios && pod install --repo-update
+      - name: Archive
+        working-directory: fanoosi/ios
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Fanoosi.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" \
+            PROVISIONING_PROFILE_SPECIFIER="" AD_HOC_CODE_SIGNING_ALLOWED=YES archive | tail -30
+      - name: Sign, export and upload
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: 76HQ38CSLY
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          mkdir -p ~/.appstoreconnect/private_keys
+          body=$(printf '%s' "$P8" | tr -d '\r' | sed -e 's/-----[A-Z ]*-----//g' | tr -cd 'A-Za-z0-9+/=')
+          export ASC_KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s' "$body" | fold -w 64; echo; echo "-----END PRIVATE KEY-----"; } > "$ASC_KEY_PATH"
+          pip3 install -q --break-system-packages pyjwt cryptography || pip3 install -q pyjwt cryptography
+          /usr/libexec/PlistBuddy -c "Add :ApplicationProperties:Team string $TEAM" "$RUNNER_TEMP/Fanoosi.xcarchive/Info.plist" || true
+          python3 tools/asc_sign.py setup "$TEAM" com.rawdah.kids
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Fanoosi.xcarchive" \
+            -exportOptionsPlist ~/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" | tail -30
+          ls "$RUNNER_TEMP/export"
+          xcrun altool --upload-app -t ios -f "$RUNNER_TEMP"/export/*.ipa --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+      - name: Revoke temporary signing
+        if: always()
+        env:
+          ASC_KEY_ID: 76HQ38CSLY
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: ASC_KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_76HQ38CSLY.p8 python3 tools/asc_sign.py cleanup || true
+      - name: Remove key
+        if: always()
+        run: rm -rf ~/.appstoreconnect
