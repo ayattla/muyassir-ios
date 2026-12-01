@@ -222,8 +222,24 @@ def review():
              "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": VER}}}}})
 
 
+@step("remove China mainland")
+def nochina():
+    av = call("GET", f"/v1/apps/{APP}/appAvailabilityV2")["data"]
+    url = f"/v2/appAvailabilities/{av['id']}/territoryAvailabilities?limit=200&include=territory"
+    while url:
+        r = call("GET", url)
+        for t in r["data"]:
+            if t["relationships"]["territory"]["data"]["id"] == "CHN":
+                call("PATCH", f"/v1/territoryAvailabilities/{t['id']}", {"data": {"type": "territoryAvailabilities",
+                     "id": t["id"], "attributes": {"available": False}}})
+                print("CHN off")
+                return
+        url = r.get("links", {}).get("next")
+    raise ApiError("CHN not found")
+
+
 only = sys.argv[1:]
-for fn in (categories, info_loc, ver_loc, version, rights, age, price, availability, screenshots, review):
+for fn in (categories, info_loc, ver_loc, version, rights, age, price, availability, screenshots, review, nochina):
     if not only or fn.__name__ in only:
         fn()
 print("\n".join(report))
