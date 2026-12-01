@@ -9,7 +9,8 @@ import functools, glob, hashlib, json, os, sys, time, urllib.error, urllib.reque
 import jwt
 
 API = "https://api.appstoreconnect.apple.com"
-M = json.load(open("store/metadata.json"))
+STORE = os.environ.get("STORE_DIR", "store")
+M = json.load(open(f"{STORE}/metadata.json"))
 LOC = M.get("locale", "ar-SA")
 report = []
 
@@ -198,7 +199,7 @@ def upload_set(lid, display, files):
 def screenshots():
     lid = version_loc()
     for prefix, display in (("iphone", "APP_IPHONE_67"), ("ipad", "APP_IPAD_PRO_3GEN_129")):
-        files = sorted(glob.glob(f"store/screens/{prefix}-*.png"))[:10]
+        files = sorted(glob.glob(f"{STORE}/screens/{prefix}-*.png"))[:10]
         if files:
             upload_set(lid, display, files)
 

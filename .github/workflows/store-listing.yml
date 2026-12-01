@@ -8,6 +8,10 @@ on:
         description: "Steps to run (space separated), empty for all"
         required: false
         default: ""
+      store:
+        description: "Folder with metadata.json and screens/ (store or store-fanoosi)"
+        required: false
+        default: "store"
 jobs:
   listing:
     runs-on: ubuntu-latest
@@ -23,4 +27,4 @@ jobs:
           body=$(printf '%s' "$P8" | tr -d '\r' | sed -e 's/-----[A-Z ]*-----//g' | tr -cd 'A-Za-z0-9+/=')
           export ASC_KEY_PATH=$RUNNER_TEMP/k.p8
           { echo "-----BEGIN PRIVATE KEY-----"; printf '%s' "$body" | fold -w 64; echo; echo "-----END PRIVATE KEY-----"; } > "$ASC_KEY_PATH"
-          python3 tools/asc_store.py ${{ inputs.only }}
+          STORE_DIR=${{ inputs.store }} python3 tools/asc_store.py ${{ inputs.only }}
