@@ -1,0 +1,21 @@
+name: iOS compile check
+# Quick build only (no tests, no upload): tells within minutes whether the app compiles.
+on:
+  push:
+    branches: [main]
+    paths: ["Muyassir/**", "MuyassirWidget/**", "Shared/**", "project.yml"]
+  workflow_dispatch:
+jobs:
+  compile:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          brew install xcodegen && xcodegen generate
+          xcodebuild -project Muyassir.xcodeproj -scheme Muyassir -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|\*\* BUILD" || true
+          grep -q "\*\* BUILD SUCCEEDED \*\*" build.log
