@@ -176,6 +176,18 @@ struct ResultFiles: View {
     @State private var exportCopies: [URL] = []
     var body: some View {
         Panel(title: "الناتج (\(files.count))") {
+            // Success banner: what came out and how big it is.
+            HStack(spacing: 12) {
+                Image(systemName: "checkmark").font(.system(size: 18, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 40, height: 40).background(Brand.mint, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("تم بنجاح").font(.plex(.subheadline, .bold)).foregroundStyle(Brand.text1)
+                    Text("\(files.count == 1 ? "ملف واحد" : "\(files.count) ملفات") • \(FilesX.human(files.reduce(0) { $0 + FilesX.size($1) }))").font(.plex(.caption)).foregroundStyle(Brand.text2)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(10).background(Brand.mint.opacity(0.12), in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
+            .accessibilityElement(children: .combine).accessibilityIdentifier("resultBanner")
             ForEach(files.prefix(60), id: \.self) { f in
                 Button { preview = f } label: {
                     HStack {
@@ -195,6 +207,7 @@ struct ResultFiles: View {
         .sheet(isPresented: $sharing) { ShareSheet(items: files) }
         .fileMover(isPresented: $exporting, files: exportCopies) { _ in }
         .quickLookPreview($preview, in: files)
+        .sensoryFeedback(.success, trigger: files)
     }
 
     /// fileMover moves files; hand it copies so the originals stay available in the app.

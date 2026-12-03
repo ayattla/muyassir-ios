@@ -208,8 +208,14 @@ struct CategoryView: View {
     let cat: Category
     @Environment(\.horizontalSizeClass) private var hsize
     @State private var query = ""
+    @EnvironmentObject var store: Store
     var body: some View {
-        let all = Tools.inCat(cat.id)
+        // Your favourites first, then what you used lately, then the rest in their usual order.
+        let used = store.recents.map(\.tool)
+        let all = Tools.inCat(cat.id).enumerated().sorted { a, b in
+            func rank(_ t: Tool, _ i: Int) -> Int { store.favorites.contains(t.id) ? -2000 + i : (used.firstIndex(of: t.id).map { -1000 + $0 } ?? i) }
+            return rank(a.element, a.offset) < rank(b.element, b.offset)
+        }.map(\.element)
         let q = query.trimmingCharacters(in: .whitespaces)
         let tools = q.isEmpty ? all : all.filter { $0.title.localizedCaseInsensitiveContains(q) || $0.sub.localizedCaseInsensitiveContains(q) }
         ScrollView {

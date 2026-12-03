@@ -171,7 +171,17 @@ struct Hint: View {
 struct EmptyStateView: View {
     let icon: String, title: String, text: String
     var body: some View {
-        ContentUnavailableView { Label(title, systemImage: icon) } description: { Text(text) }
+        VStack(spacing: 8) {
+            ZStack {
+                Circle().fill(Brand.accentSoft).frame(width: 84, height: 84)
+                Circle().fill(Brand.accent).frame(width: 56, height: 56)
+                Image(systemName: icon).font(.system(size: 24, weight: .semibold)).foregroundStyle(Brand.onAccent)
+            }.padding(.bottom, 4)
+            Text(title).font(.plex(.headline, .bold)).foregroundStyle(Brand.text1)
+            Text(text).font(.plex(.subheadline)).foregroundStyle(Brand.text2)
+        }
+        .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, 28).padding(.horizontal, Space.l)
+        .accessibilityElement(children: .combine)
     }
 }
 
