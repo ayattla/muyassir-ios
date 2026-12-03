@@ -1,3 +1,4 @@
+import UIKit
 import SwiftUI
 import UserNotifications
 
@@ -5,10 +6,11 @@ import UserNotifications
 struct MuyassirApp: App {
     @StateObject private var store = Store.shared
     @StateObject private var plus = Plus.shared
+    @UIApplicationDelegateAdaptor(QuickActions.self) private var quick
     @AppStorage("theme") private var theme = "light"
     @AppStorage("accentActive") private var accentActive = 0
     init() {
-        FilesX.cleanOld()
+        DispatchQueue.global(qos: .utility).async { FilesX.cleanOld() } // off the launch path
         #if DEBUG
         let a = CommandLine.arguments
         if let i = a.firstIndex(of: "-plus"), i + 1 < a.count { Plus.shared.testState(a[i + 1]) }
@@ -35,6 +37,22 @@ struct MuyassirApp: App {
 }
 
 /// Muyassir design system ("Paper & Ink"). Every colour adapts to light/dark; all text pairs meet WCAG AA.
+/// Quick actions on the app icon open a tool through the same muyassir://tool/<id> links.
+final class QuickActions: NSObject, UIApplicationDelegate, UIWindowSceneDelegate {
+    static var pending: URL?
+    static func url(_ item: UIApplicationShortcutItem) -> URL? {
+        item.type.hasPrefix("tool.") ? URL(string: "muyassir://tool/" + item.type.dropFirst(5)) : nil
+    }
+    func application(_ application: UIApplication, configurationForConnecting s: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        if let i = options.shortcutItem { QuickActions.pending = QuickActions.url(i) }
+        let c = UISceneConfiguration(name: nil, sessionRole: s.role); c.delegateClass = QuickActions.self; return c
+    }
+    func windowScene(_ windowScene: UIWindowScene, performActionFor item: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        if let u = QuickActions.url(item) { UIApplication.shared.open(u) }
+        completionHandler(true)
+    }
+}
+
 enum Brand {
     static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(Color(hex: dark)) : UIColor(Color(hex: light)) })
@@ -156,6 +174,7 @@ struct RootView: View {
         }
         // «فتح في ميسر» from Files/Mail/WhatsApp, and muyassir://tool/<id> links from the widget and shortcuts.
         .onOpenURL { open($0) }
+        .task { if let u = QuickActions.pending { QuickActions.pending = nil; open(u) } }
         .onChange(of: incoming.version) { _, _ in tab = "home"; homePath.append(IncomingRoute()) }
         .onChange(of: deepLink.target) { _, t in
             guard let t, let u = URL(string: "muyassir://\(t)") else { return }

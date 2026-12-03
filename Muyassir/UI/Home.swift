@@ -207,18 +207,35 @@ func fileIcon(_ u: URL) -> String {
 struct CategoryView: View {
     let cat: Category
     @Environment(\.horizontalSizeClass) private var hsize
+    @State private var query = ""
     var body: some View {
-        let tools = Tools.inCat(cat.id)
+        let all = Tools.inCat(cat.id)
+        let q = query.trimmingCharacters(in: .whitespaces)
+        let tools = q.isEmpty ? all : all.filter { $0.title.localizedCaseInsensitiveContains(q) || $0.sub.localizedCaseInsensitiveContains(q) }
         ScrollView {
             VStack(spacing: Space.m) {
-                VStack(spacing: 6) {
-                    Image(systemName: cat.icon).font(.system(size: 28, weight: .semibold)).foregroundStyle(Brand.onAccentFor)
-                        .frame(width: 64, height: 64).background(Brand.tone(cat.hex), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    Text(cat.blurb).font(.plex(.subheadline)).foregroundStyle(Brand.text2)
-                    Text("\(tools.count) أداة").font(.plex(.caption, .semibold)).foregroundStyle(Brand.tone(cat.hex))
-                        .padding(.horizontal, 12).padding(.vertical, 4).background(Brand.toneSoft(cat.hex), in: Capsule())
-                }.multilineTextAlignment(.center).padding(.vertical, Space.m)
-                if tools.isEmpty { EmptyStateView(icon: "square.grid.2x2", title: "لا توجد أدوات هنا", text: "ارجع إلى الرئيسية واختر قسما آخر.") }
+                // Hero banner in the section colour.
+                HStack(spacing: 14) {
+                    Image(systemName: cat.icon).font(.system(size: 26, weight: .semibold)).foregroundStyle(Brand.tone(cat.hex))
+                        .frame(width: 60, height: 60).background(.white.opacity(0.95), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(cat.blurb).font(.plex(.subheadline, .semibold)).foregroundStyle(Brand.onAccentFor).multilineTextAlignment(.leading)
+                        Text("\(all.count) أداة").font(.plex(.caption, .bold)).foregroundStyle(Brand.tone(cat.hex))
+                            .padding(.horizontal, 10).padding(.vertical, 3).background(.white.opacity(0.95), in: Capsule())
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(Space.l).frame(maxWidth: .infinity)
+                .background(Brand.tone(cat.hex), in: RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
+                .padding(.top, Space.s)
+                // Filter inside the section.
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Brand.text3)
+                    TextField("ابحث في \(cat.title)", text: $query).font(.plex(.subheadline)).accessibilityIdentifier("cat-filter")
+                    if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Brand.text3) }.accessibilityLabel("مسح البحث") }
+                }
+                .padding(.horizontal, 12).frame(minHeight: 44).background(Brand.surface, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(Brand.border, lineWidth: 1))
+                if tools.isEmpty { EmptyStateView(icon: "square.grid.2x2", title: q.isEmpty ? "لا توجد أدوات هنا" : "ما لقينا أداة بهذا الاسم", text: q.isEmpty ? "ارجع إلى الرئيسية واختر قسما آخر." : "جرب كلمة ثانية أو امسح البحث.") }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.m), count: hsize == .regular ? 4 : 2), spacing: Space.m) {
                     ForEach(tools) { t in NavigationLink(value: t) { ToolCard(tool: t) }.buttonStyle(PressStyle()).accessibilityIdentifier("tool-\(t.id)") }
                 }

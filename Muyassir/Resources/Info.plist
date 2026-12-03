@@ -116,6 +116,41 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<true/>
 	</dict>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>doc.viewfinder</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>مسح مستند</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>tool.scan</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>arrow.triangle.merge</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>دمج PDF</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>tool.pdf_merge</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>photo</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>تحويل صورة</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>tool.img_convert</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>text.viewfinder</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>نص من صورة</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>tool.ocr</string>
+		</dict>
+	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchScreen</key>
@@ -136,7 +171,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
 </dict>
 </plist>

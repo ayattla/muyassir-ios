@@ -9,13 +9,17 @@ struct ToolScreen<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Space.m) {
-                // Centred header: the tool's mark and what it does.
-                VStack(spacing: 6) {
-                    Image(systemName: tool.icon).font(.system(size: 24, weight: .semibold)).foregroundStyle(Brand.tone(Tools.hex(tool)))
-                        .frame(width: 52, height: 52).background(Brand.toneSoft(Tools.hex(tool)), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    Text(tool.sub).font(.plex(.subheadline)).foregroundStyle(Brand.text2).multilineTextAlignment(.center)
-                }.frame(maxWidth: .infinity).padding(.bottom, Space.xs)
+                // Hero band in the category colour: the tool's mark and what it does.
+                HStack(spacing: 12) {
+                    Image(systemName: tool.icon).font(.system(size: 22, weight: .semibold)).foregroundStyle(Brand.tone(Tools.hex(tool)))
+                        .frame(width: 48, height: 48).background(.white.opacity(0.95), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    Text(tool.sub).font(.plex(.subheadline, .medium)).foregroundStyle(Brand.onAccentFor).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(Space.m).frame(maxWidth: .infinity)
+                .background(Brand.tone(Tools.hex(tool)), in: RoundedRectangle(cornerRadius: Radius.l, style: .continuous))
+                .accessibilityElement(children: .combine)
                 VStack(alignment: .leading, spacing: Space.m) { content }
+                RelatedTools(tool: tool)
             }
             .padding(Space.l).padding(.bottom, Space.xxl).frame(maxWidth: 720).frame(maxWidth: .infinity)
         }
@@ -207,8 +211,8 @@ struct ToolRow: View {
     let tool: Tool; var compact = false; var plain = false
     var body: some View {
         let row = HStack(spacing: 12) {
-            Image(systemName: tool.icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(Brand.tone(Tools.hex(tool)))
-                .frame(width: 38, height: 38).background(Brand.toneSoft(Tools.hex(tool)), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            Image(systemName: tool.icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(Brand.onAccentFor)
+                .frame(width: 40, height: 40).background(Brand.tone(Tools.hex(tool)), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(tool.title).font(.plex(.subheadline, .semibold)).foregroundStyle(Brand.text1)
                 if !compact { Text(tool.sub).font(.plex(.caption)).foregroundStyle(Brand.text2).lineLimit(2) }
@@ -220,17 +224,40 @@ struct ToolRow: View {
     }
 }
 
-/// Grid card: centred icon, name and purpose.
+/// Grid card: solid colour tile, name and purpose. Long press: favourite.
 struct ToolCard: View {
     let tool: Tool
+    @EnvironmentObject var store: Store
     var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: tool.icon).font(.system(size: 21, weight: .semibold)).foregroundStyle(Brand.tone(Tools.hex(tool)))
-                .frame(width: 46, height: 46).background(Brand.toneSoft(Tools.hex(tool)), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            Text(tool.title).font(.plex(.subheadline, .semibold)).foregroundStyle(Brand.text1).lineLimit(2)
+        let fav = store.favorites.contains(tool.id)
+        VStack(spacing: 7) {
+            Image(systemName: tool.icon).font(.system(size: 22, weight: .semibold)).foregroundStyle(Brand.onAccentFor)
+                .frame(width: 52, height: 52).background(Brand.tone(Tools.hex(tool)), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .shadow(color: Brand.tone(Tools.hex(tool)).opacity(0.28), radius: 8, y: 4)
+            Text(tool.title).font(.plex(.subheadline, .bold)).foregroundStyle(Brand.text1).lineLimit(2)
             Text(tool.sub).font(.plex(.caption2)).foregroundStyle(Brand.text2).lineLimit(2, reservesSpace: true)
         }
-        .multilineTextAlignment(.center).padding(Space.m).frame(maxWidth: .infinity, minHeight: 150).card().contentShape(Rectangle())
+        .multilineTextAlignment(.center).padding(Space.m).frame(maxWidth: .infinity, minHeight: 156).card().contentShape(Rectangle())
+        .overlay(alignment: .topTrailing) { if fav { Image(systemName: "star.fill").font(.caption).foregroundStyle(Brand.saffron).padding(10) } }
+        .contextMenu {
+            Button { store.toggleFavorite(tool.id) } label: { Label(fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة", systemImage: fav ? "star.slash" : "star") }
+        }
+    }
+}
+
+/// «جرب أيضا»: three more tools from the same section, shown under every tool.
+struct RelatedTools: View {
+    let tool: Tool
+    var body: some View {
+        let all = Tools.inCat(tool.cats[0]).filter { $0.id != tool.id }
+        let start = all.isEmpty ? 0 : abs(tool.id.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }) % all.count
+        let pick = (0..<min(3, all.count)).map { all[(start + $0) % all.count] }
+        if !pick.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text("جرب أيضا").font(.plex(.subheadline, .bold)).foregroundStyle(Brand.text1).frame(maxWidth: .infinity)
+                ForEach(pick) { t in NavigationLink(value: t) { ToolRow(tool: t) }.buttonStyle(PressStyle()).accessibilityIdentifier("related-\(t.id)") }
+            }.padding(.top, Space.m)
+        }
     }
 }
 
