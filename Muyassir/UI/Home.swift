@@ -210,10 +210,9 @@ struct CategoryView: View {
     @State private var query = ""
     @EnvironmentObject var store: Store
     var body: some View {
-        // Your favourites first, then what you used lately, then the rest in their usual order.
-        let used = store.recents.map(\.tool)
+        // Your favourites first, then the rest in their usual order (stable, so the list never jumps).
         let all = Tools.inCat(cat.id).enumerated().sorted { a, b in
-            func rank(_ t: Tool, _ i: Int) -> Int { store.favorites.contains(t.id) ? -2000 + i : (used.firstIndex(of: t.id).map { -1000 + $0 } ?? i) }
+            func rank(_ t: Tool, _ i: Int) -> Int { store.favorites.contains(t.id) ? -1000 + i : i }
             return rank(a.element, a.offset) < rank(b.element, b.offset)
         }.map(\.element)
         let q = query.trimmingCharacters(in: .whitespaces)

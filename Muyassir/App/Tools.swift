@@ -141,6 +141,19 @@ enum Tools {
     }
     private static let stop: Set<String> = ["ال", "من", "في", "على", "الى", "ملف", "ملفات", "اريد", "ابي", "ابغى", "كيف"]
 
+    /// True when a and b differ by at most one letter (added, removed or changed).
+    static func near(_ a: String, _ b: String) -> Bool {
+        let x = Array(a), y = Array(b)
+        if abs(x.count - y.count) > 1 || x.count < 3 { return false }
+        var i = 0, j = 0, edits = 0
+        while i < x.count && j < y.count {
+            if x[i] == y[j] { i += 1; j += 1; continue }
+            edits += 1; if edits > 1 { return false }
+            if x.count > y.count { i += 1 } else if x.count < y.count { j += 1 } else { i += 1; j += 1 }
+        }
+        return edits + (x.count - i) + (y.count - j) <= 1
+    }
+
     /// Instant search by name, purpose or synonym; best matches first.
     static func search(_ q: String, usage: [String: Int]) -> [Tool] {
         let n = norm(q.trimmingCharacters(in: .whitespaces)); if n.isEmpty { return [] }
@@ -149,7 +162,12 @@ enum Tools {
         func score(_ t: Tool) -> Int {
             let h = norm("\(t.title) \(t.sub) \(t.keys) \(t.id.replacingOccurrences(of: "_", with: " "))"), title = norm(t.title)
             var s = 0, hits = 0
-            for w in words { let alts = expand(w); if alts.contains(where: { h.contains($0) }) { hits += 1; s += alts.contains(where: { title.contains($0) }) ? 6 : 3 } }
+            for w in words {
+                let alts = expand(w)
+                if alts.contains(where: { h.contains($0) }) { hits += 1; s += alts.contains(where: { title.contains($0) }) ? 6 : 3 }
+                // One typo is forgiven for words of four letters or more.
+                else if w.count >= 4 && h.split(separator: " ").contains(where: { near(String($0), w) }) { hits += 1; s += 2 }
+            }
             if hits == 0 { return 0 }
             if hits == words.count { s += 10 }
             if title.hasPrefix(n) { s += 12 }

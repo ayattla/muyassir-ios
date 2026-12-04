@@ -68,7 +68,7 @@ final class UiFlowTests: XCTestCase {
             if tools.isEmpty { problems.append("\(c.id) empty") }
             for t in tools {
                 let row = app.buttons["tool-\(t.id)"]
-                var n = 0; while !(row.exists && row.isHittable) && n < 12 { app.swipeUp(); n += 1 }
+                var n = 0; while !(row.exists && row.isHittable) && n < 20 { app.swipeUp(); n += 1 }
                 guard row.exists else { problems.append("\(c.id)/\(t.id): not listed"); continue }
                 row.tap()
                 if !app.navigationBars[t.title].waitForExistence(timeout: 5) { problems.append("\(t.id): screen did not open") }
@@ -127,7 +127,8 @@ final class UiFlowTests: XCTestCase {
         reveal(app.descendants(matching: .any)["roleCard-employee"])
         let tasks = app.descendants(matching: .any)["todayTasks"]; reveal(tasks); XCTAssertTrue(tasks.exists)
         // The redesigned home: shortcuts, a task typed straight into «اليوم», the spaces and the daily tool.
-        XCTAssertTrue(app.buttons["quick-scan"].exists)
+        let quick = app.buttons["quick-scan"]; var up = 0; while !quick.exists && up < 10 { app.swipeDown(); up += 1 }
+        XCTAssertTrue(quick.exists)
         let field = app.textFields["quickTask"]; reveal(field); field.tap(); field.typeText("مهمة سريعة")
         app.buttons["quickTaskAdd"].tap(); waitText("مهمة سريعة")
         reveal(app.buttons["day-1"]); app.buttons["day-1"].tap()
