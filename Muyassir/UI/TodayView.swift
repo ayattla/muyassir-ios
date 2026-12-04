@@ -425,8 +425,9 @@ private struct QuickGrid: View {
                     let hex = Tools.category(t.cats[0]).hex
                     Button { open(t.id) } label: {
                         VStack(spacing: 6) {
-                            Image(systemName: t.icon).font(.system(size: 22, weight: .semibold)).foregroundStyle(Brand.tone(hex))
-                                .frame(width: 52, height: 52).background(Brand.toneSoft(hex), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            Image(systemName: t.icon).font(.system(size: 22, weight: .semibold)).foregroundStyle(Brand.onAccentFor)
+                                .frame(width: 52, height: 52).background(Brand.tone(hex), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .shadow(color: Brand.tone(hex).opacity(0.25), radius: 6, y: 3)
                             Text(t.title).font(.plex(.caption, .medium)).foregroundStyle(Brand.text1).multilineTextAlignment(.center).lineLimit(2, reservesSpace: true)
                         }.frame(maxWidth: .infinity)
                     }.buttonStyle(PressStyle()).accessibilityIdentifier("quick-\(t.id)")

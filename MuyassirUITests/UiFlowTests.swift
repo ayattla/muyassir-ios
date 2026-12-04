@@ -127,7 +127,7 @@ final class UiFlowTests: XCTestCase {
         reveal(app.descendants(matching: .any)["roleCard-employee"])
         let tasks = app.descendants(matching: .any)["todayTasks"]; reveal(tasks); XCTAssertTrue(tasks.exists)
         // The redesigned home: shortcuts, a task typed straight into «اليوم», the spaces and the daily tool.
-        let quick = app.buttons["quick-scan"]; var up = 0; while !quick.exists && up < 10 { app.swipeDown(); up += 1 }
+        let quick = app.descendants(matching: .any)["quickGrid"]; var up = 0; while !quick.exists && up < 10 { app.swipeDown(); up += 1 }
         XCTAssertTrue(quick.exists)
         let field = app.textFields["quickTask"]; reveal(field); field.tap(); field.typeText("مهمة سريعة")
         app.buttons["quickTaskAdd"].tap(); waitText("مهمة سريعة")
