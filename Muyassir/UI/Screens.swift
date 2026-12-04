@@ -147,6 +147,11 @@ struct ActivityView: View {
                             if !FilesX.isKept(u) { Button { FilesX.keep(u); files = FilesX.outputs() } label: { Label("إبقاء", systemImage: "pin") }.tint(Brand.mint) }
                         }
                         .contextMenu {
+                            Menu("افتح في أداة") {
+                                ForEach(Incoming.toolsFor([Incoming.kind(u)]).filter { $0 != "zip" }.prefix(8).compactMap { Tools.byId[$0] }) { t in
+                                    Button { Incoming.shared.handTo([u]); if let link = URL(string: "muyassir://tool/\(t.id)") { UIApplication.shared.open(link) } } label: { Label(t.title, systemImage: t.icon) }
+                                }
+                            }
                             Menu("أضف إلى مشروع") {
                                 ForEach(Projects.all().indices, id: \.self) { i in let p = Projects.all()[i]; Button(p.s("name")) { Projects.add(p.d("id"), u); files = FilesX.outputs(); projectsVersion += 1 } }
                                 Button("مشروع جديد باسم الملف") { let p = Projects.create(FilesX.base(u)); Projects.add(p.d("id"), u); files = FilesX.outputs(); projectsVersion += 1 }
