@@ -102,7 +102,7 @@ struct FileTool<Options: View, After: View>: View {
                 if inputs.count == 1, results.count == 1, ["jpg", "jpeg", "png", "heic"].contains(results[0].pathExtension.lowercased()), ["jpg", "jpeg", "png", "heic", "webp"].contains(inputs[0].pathExtension.lowercased()) {
                     BeforeAfter(before: inputs[0], after: results[0])
                 }
-                ResultFiles(files: results)
+                ResultFiles(files: results, exclude: tool.id)
             }
             after()
         }
@@ -170,6 +170,7 @@ struct UserError: LocalizedError { let message: String; init(_ m: String) { mess
 
 struct ResultFiles: View {
     let files: [URL]
+    var exclude: String = ""
     @State private var sharing = false
     @State private var exporting = false
     @State private var preview: URL?
@@ -203,6 +204,23 @@ struct ResultFiles: View {
                 SecondaryButton(title: "حفظ في الملفات", icon: "folder") { exportCopies = files.map { copy($0) }; exporting = true }
             }
             Text("تجدها أيضا في تطبيق «الملفات» ← على الـiPhone ← ميسر.").font(.plex(.caption)).foregroundStyle(.secondary)
+            // «كمل على الناتج»: hand the result straight to the next tool.
+            let next = Incoming.toolsFor(Set(files.map { Incoming.kind($0) })).filter { $0 != exclude && $0 != "zip" }.prefix(4).compactMap { Tools.byId[$0] }
+            if !next.isEmpty {
+                Text("كمل على الناتج").font(.plex(.subheadline, .bold)).foregroundStyle(Brand.text1).frame(maxWidth: .infinity).padding(.top, 4)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(next) { t in
+                            NavigationLink(value: t) {
+                                Label(t.title, systemImage: t.icon).font(.plex(.caption, .semibold)).foregroundStyle(Brand.onAccentFor)
+                                    .padding(.horizontal, 12).frame(minHeight: 36).background(Brand.tone(Tools.hex(t)), in: Capsule())
+                            }
+                            .simultaneousGesture(TapGesture().onEnded { Incoming.shared.handTo(files) })
+                            .accessibilityIdentifier("next-\(t.id)")
+                        }
+                    }
+                }
+            }
         }
         .sheet(isPresented: $sharing) { ShareSheet(items: files) }
         .fileMover(isPresented: $exporting, files: exportCopies) { _ in }
