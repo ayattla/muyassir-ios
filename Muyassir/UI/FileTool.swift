@@ -171,6 +171,7 @@ struct UserError: LocalizedError { let message: String; init(_ m: String) { mess
 struct ResultFiles: View {
     let files: [URL]
     var exclude: String = ""
+    @Environment(\.revealResult) private var reveal
     @State private var sharing = false
     @State private var exporting = false
     @State private var preview: URL?
@@ -189,6 +190,8 @@ struct ResultFiles: View {
             }
             .padding(10).background(Brand.mint.opacity(0.12), in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
             .accessibilityElement(children: .combine).accessibilityIdentifier("resultBanner")
+            .id("resultBanner")
+            .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { reveal() } }
             ForEach(files.prefix(60), id: \.self) { f in
                 Button { preview = f } label: {
                     HStack {

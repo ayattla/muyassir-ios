@@ -2,11 +2,16 @@ import SwiftUI
 import UIKit
 
 /// Shared frame for every tool: inline title, favourite star, readable width on iPad.
+/// Scrolls the tool screen to the result banner once a result appears.
+private struct RevealResultKey: EnvironmentKey { static let defaultValue: () -> Void = {} }
+extension EnvironmentValues { var revealResult: () -> Void { get { self[RevealResultKey.self] } set { self[RevealResultKey.self] = newValue } } }
+
 struct ToolScreen<Content: View>: View {
     let tool: Tool
     @ViewBuilder var content: Content
     @EnvironmentObject var store: Store
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: Space.m) {
                 // Hero band in the category colour: the tool's mark and what it does.
@@ -25,6 +30,8 @@ struct ToolScreen<Content: View>: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Brand.bg)
+        .environment(\.revealResult, { withAnimation(.easeOut(duration: 0.35)) { proxy.scrollTo("resultBanner", anchor: .top) } })
+        }
         .navigationTitle(tool.title).navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
