@@ -239,7 +239,16 @@ def nochina():
     raise ApiError("CHN not found")
 
 
+def status():
+    for v in call("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5")["data"]:
+        a = v["attributes"]; print("VERSION", a["versionString"], a["appStoreState"])
+    for b in call("GET", f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=3")["data"]:
+        a = b["attributes"]; print("BUILD", a["version"], a["processingState"], a["uploadedDate"][:16])
+
+
 only = sys.argv[1:]
+if only == ["status"]:
+    status(); sys.exit(0)
 for fn in (categories, info_loc, ver_loc, version, rights, age, price, availability, screenshots, review, nochina):
     if not only or fn.__name__ in only:
         fn()
