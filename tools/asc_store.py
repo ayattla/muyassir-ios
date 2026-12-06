@@ -248,6 +248,8 @@ def newversion():
             "attributes": {"platform": "IOS", "versionString": want},
             "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]["id"]
         print("created version", want)
+    else:
+        call("PATCH", f"/v1/appStoreVersions/{VER}", {"data": {"type": "appStoreVersions", "id": VER, "attributes": {"versionString": want}}})
     if M.get("whatsNew"):
         lid = version_loc()
         call("PATCH", f"/v1/appStoreVersionLocalizations/{lid}", {"data": {"type": "appStoreVersionLocalizations", "id": lid,
