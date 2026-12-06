@@ -239,6 +239,26 @@ def nochina():
     raise ApiError("CHN not found")
 
 
+@step("new version")
+def newversion():
+    global VER
+    want = M.get("nextVersion", "1.1")
+    if not VER:
+        VER = call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions",
+            "attributes": {"platform": "IOS", "versionString": want},
+            "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]["id"]
+        print("created version", want)
+    if M.get("whatsNew"):
+        lid = version_loc()
+        call("PATCH", f"/v1/appStoreVersionLocalizations/{lid}", {"data": {"type": "appStoreVersionLocalizations", "id": lid,
+             "attributes": {"whatsNew": M["whatsNew"]}}})
+    b = call("GET", f"/v1/builds?filter[app]={APP}&filter[processingState]=VALID&sort=-uploadedDate&limit=1")["data"]
+    if b:
+        call("PATCH", f"/v1/appStoreVersions/{VER}", {"data": {"type": "appStoreVersions", "id": VER,
+             "relationships": {"build": {"data": {"type": "builds", "id": b[0]["id"]}}}}})
+        print("attached build", b[0]["attributes"]["version"])
+
+
 def status():
     for v in call("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5")["data"]:
         a = v["attributes"]; print("VERSION", a["versionString"], a["appStoreState"])
@@ -249,8 +269,8 @@ def status():
 only = sys.argv[1:]
 if only == ["status"]:
     status(); sys.exit(0)
-for fn in (categories, info_loc, ver_loc, version, rights, age, price, availability, screenshots, review, nochina):
-    if not only or fn.__name__ in only:
+for fn in (categories, info_loc, ver_loc, version, rights, age, price, availability, screenshots, review, nochina, newversion):
+    if (not only and fn is not newversion) or fn.__name__ in only:
         fn()
 print("\n".join(report))
 sys.exit(1 if any(r.startswith("FAIL") for r in report) else 0)
