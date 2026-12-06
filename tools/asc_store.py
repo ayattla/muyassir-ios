@@ -62,7 +62,7 @@ infos = call("GET", f"/v1/apps/{APP}/appInfos")["data"]
 INFO = next((i for i in infos if i["attributes"].get("appStoreState") != "READY_FOR_SALE"), infos[0])["id"]
 vers = call("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS")["data"]
 VER = next(v for v in vers if v["attributes"]["appStoreState"] in
-           ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"))["id"]
+           ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")), {"id": None})["id"]
 
 
 @step("categories")
