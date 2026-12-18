@@ -58,7 +58,7 @@ final class P0ToolsTests: XCTestCase {
     }
     /// The live server is outside this repo: a timeout there skips the online test instead of failing the app.
     func requireServer(_ urlText: XCUIElement) throws {
-        if urlText.waitForExistence(timeout: 75) { return }
+        if urlText.waitForExistence(timeout: 100) { return }
         let err = app.staticTexts["onlineError"]
         if !err.exists || err.label.contains("الاتصال") || err.label.contains("الإنترنت") || err.label.contains("timed out") { throw XCTSkip("server not reachable from CI: \(err.exists ? err.label : "no answer")") }
         XCTFail("publish failed: \(err.label)")

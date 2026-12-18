@@ -55,7 +55,7 @@ enum Cloud {
     }
 
     private static func call(_ method: String, _ path: String, _ body: Rec? = nil, auth: Bool = true) async throws -> Rec {
-        var r = URLRequest(url: URL(string: base + path)!, timeoutInterval: 20)
+        var r = URLRequest(url: URL(string: base + path)!, timeoutInterval: 15)
         r.httpMethod = method; r.setValue("application/json", forHTTPHeaderField: "Accept")
         if auth { r.setValue("Bearer " + (try await token()), forHTTPHeaderField: "Authorization") }
         if let body { r.httpBody = try JSONSerialization.data(withJSONObject: body); r.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type") }
