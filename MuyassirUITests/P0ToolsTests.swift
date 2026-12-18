@@ -144,6 +144,9 @@ final class P0ToolsTests: XCTestCase {
         XCTAssertTrue(err.exists, "\(tool) gave no clear message for a broken file", file: file, line: line)
     }
     func testBrokenPdfIsRejected() { expectError("pdf_word", "bad-pdf") }
+    func testHijriShowsToday() { launch("hijri"); waitText("هـ") }
+    func testDedupeRemovesRepeats() { launch("dedupe"); type("سطر لكل عنصر", "أ\nب\nأ"); waitText("1 سطر") }
+    func testEntitlementsTotal() { launch("entitlements"); type("الأجر الشهري الكامل", "9000"); type("أيام عمل لم يدفع أجرها", "10"); waitText("3,000") }
     func testBrokenWordIsRejected() { expectError("word_pdf", "bad-docx") }
     func testBrokenExcelIsRejected() { expectError("excel_pdf", "bad-xlsx") }
     func testBrokenZipIsRejected() { expectError("unzip", "bad-zip") }
