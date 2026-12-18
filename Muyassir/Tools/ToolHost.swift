@@ -33,6 +33,8 @@ struct ToolHost: View {
         case "img_resize": return AnyView(ImgResize(tool: tool))
         case "img_crop": return AnyView(ImgCrop(tool: tool))
         case "img_rotate": return AnyView(ImgRotate(tool: tool))
+        case "img_merge": return AnyView(ImgMerge(tool: tool))
+        case "citation": return AnyView(Citation(tool: tool))
         case "img_enhance": return AnyView(ImgEnhance(tool: tool))
         case "img_bg": return AnyView(ImgBackground(tool: tool))
         case "img_batch": return AnyView(ImgBatch(tool: tool))

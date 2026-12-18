@@ -154,7 +154,7 @@ final class Incoming: ObservableObject {
     static let kindLabel = ["pdf": "PDF", "image": "صورة", "word": "Word", "excel": "Excel", "ppt": "PowerPoint", "zip": "ZIP", "other": "ملف"]
     static func toolsFor(_ kinds: Set<String>) -> [String] {
         let by: [String: [String]] = ["pdf": ["pdf_compress", "pdf_merge", "pdf_word", "ocr", "pdf_img", "pdf_split", "pdf_protect", "pdf_excel", "pdf_rotate", "pdf_extract"],
-            "image": ["img_pdf", "img_compress", "ocr", "img_bg", "img_resize", "img_convert", "img_enhance", "id_photo", "img_crop"],
+            "image": ["img_pdf", "img_merge", "img_compress", "ocr", "img_bg", "img_resize", "img_convert", "img_enhance", "id_photo", "img_crop"],
             "word": ["word_pdf"], "excel": ["excel_pdf"], "ppt": ["ppt_pdf"], "zip": ["unzip"]]
         var seen = Set<String>()
         return (kinds.flatMap { by[$0] ?? [] } + ["zip"]).filter { seen.insert($0).inserted }

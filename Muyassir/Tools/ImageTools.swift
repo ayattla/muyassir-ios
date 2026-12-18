@@ -330,3 +330,18 @@ struct ScanTool: View {
         }
     }
 }
+
+struct ImgMerge: View {
+    let tool: Tool; @State var dir = 0; @State var gap = true
+    var body: some View {
+        FileTool(tool: tool, types: [.image], multiple: true, pickLabel: "اختر الصور بالترتيب", actionLabel: "دمج الصور", options: { ins in
+            ImagePreview(url: ins.first)
+            Panel { Text("\(ins.count) صورة، تدمج بنفس ترتيب اختيارك").font(.plex(.subheadline)); Seg(options: ["فوق بعض", "جنب بعض"], selection: $dir); Toggle("مسافة بيضاء بين الصور", isOn: $gap) }
+        }) { ins, out, _ in
+            guard ins.count >= 2 else { throw UserError("اختر صورتين أو أكثر") }
+            let imgs = ins.compactMap { ImageEngine.load($0, maxSide: 3000) }
+            guard imgs.count == ins.count else { throw UserError("تعذر فتح إحدى الصور") }
+            return [try ImageEngine.save(ImageEngine.merge(imgs, vertical: dir == 0, gap: gap ? 24 : 0), .jpg, quality: 0.92, to: out.appendingPathComponent("\(FilesX.base(ins[0]))-مدمجة.jpg"))]
+        }
+    }
+}

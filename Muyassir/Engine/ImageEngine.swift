@@ -45,6 +45,24 @@ enum ImageEngine {
         return redraw(size) { _ in img.draw(in: CGRect(origin: .zero, size: size)) }
     }
 
+    /// Joins images top to bottom (or side by side) at one common width (or height), on white.
+    static func merge(_ list: [UIImage], vertical: Bool, gap: CGFloat) -> UIImage {
+        let side = min(max(vertical ? list.map { $0.size.width }.min()! : list.map { $0.size.height }.min()!, 400), 2400)
+        let sizes = list.map { i in vertical ? CGSize(width: side, height: (i.size.height * side / i.size.width).rounded()) : CGSize(width: (i.size.width * side / i.size.height).rounded(), height: side) }
+        let long = sizes.reduce(0) { $0 + (vertical ? $1.height : $1.width) } + gap * CGFloat(list.count + 1)
+        let k = long > 16000 ? 16000 / long : 1
+        let canvas = vertical ? CGSize(width: ((side + 2 * gap) * k).rounded(), height: (long * k).rounded()) : CGSize(width: (long * k).rounded(), height: ((side + 2 * gap) * k).rounded())
+        let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
+        return UIGraphicsImageRenderer(size: canvas, format: f).image { c in
+            UIColor.white.setFill(); c.fill(CGRect(origin: .zero, size: canvas))
+            var at = gap
+            for (i, s) in zip(list, sizes) {
+                let r = vertical ? CGRect(x: gap, y: at, width: s.width, height: s.height) : CGRect(x: at, y: gap, width: s.width, height: s.height)
+                i.draw(in: CGRect(x: r.minX * k, y: r.minY * k, width: r.width * k, height: r.height * k)); at += (vertical ? s.height : s.width) + gap
+            }
+        }
+    }
+
     static func rotate(_ img: UIImage, degrees: CGFloat, flipH: Bool = false, flipV: Bool = false) -> UIImage {
         let r = degrees * .pi / 180
         let quarter = Int(degrees / 90) % 2 != 0

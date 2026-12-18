@@ -152,6 +152,7 @@ final class P0ToolsTests: XCTestCase {
     }
     func testBrokenPdfIsRejected() { expectError("pdf_word", "bad-pdf") }
     func testHijriShowsToday() { launch("hijri"); waitText("هـ") }
+    func testCitationApa() { launch("citation"); type("المؤلف (اسم العائلة ثم الاسم)", "أحمد، فواز"); type("السنة", "2024"); type("العنوان", "مهارات البحث"); type("الناشر", "دار المعرفة"); waitText("أحمد، فواز. (2024). مهارات البحث. دار المعرفة.") }
     func testDedupeRemovesRepeats() { launch("dedupe"); type("سطر لكل عنصر", "أ\nب\nأ"); waitText("1 سطر") }
     func testEntitlementsTotal() { launch("entitlements"); type("الأجر الشهري الكامل", "9000"); type("أيام عمل لم يدفع أجرها", "10"); waitText("3,000") }
     func testBrokenWordIsRejected() { expectError("word_pdf", "bad-docx") }

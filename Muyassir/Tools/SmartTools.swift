@@ -399,3 +399,40 @@ struct CurrencyTool: View {
         } catch { self.error = "تعذر جلب الأسعار. تحقق من الاتصال وحاول مجددا." }
     }
 }
+
+/// Formats one source as APA 7 or MLA 9; Arabic fields get Arabic commas.
+enum Cite {
+    static func make(style: Int, kind: Int, author: String, year: String, title: String, where w0: String, url: String) -> String {
+        let ar = (author + title + w0).unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }
+        let cm = ar ? "،" : ","
+        var a = author.trimmingCharacters(in: .whitespaces); while a.hasSuffix(".") { a.removeLast() }
+        if a.isEmpty { a = ar ? "مؤلف غير معروف" : "Anonymous" }
+        var y = year.trimmingCharacters(in: .whitespaces); if y.isEmpty { y = ar ? "د.ت" : "n.d." }
+        let ti = title.trimmingCharacters(in: .whitespaces), w = w0.trimmingCharacters(in: .whitespaces), u = url.trimmingCharacters(in: .whitespaces)
+        if style == 0 { return (["\(a). (\(y)). \(ti).", w.isEmpty ? "" : "\(w).", kind == 0 ? "" : u].filter { !$0.isEmpty }).joined(separator: " ") }
+        if kind == 0 { return "\(a). \(ti)." + (w.isEmpty ? " \(y)." : " \(w)\(cm) \(y).") }
+        return "\(a). \"\(ti).\" " + [w, y, u].filter { !$0.isEmpty }.joined(separator: "\(cm) ") + "."
+    }
+}
+
+struct Citation: View {
+    let tool: Tool
+    @State var style = 0; @State var kind = 0; @State var author = ""; @State var year = ""; @State var title = ""; @State var place = ""; @State var url = ""
+    @State var list: [String] = []
+    var body: some View {
+        let c = Cite.make(style: style, kind: kind, author: author, year: year, title: title, where: place, url: url)
+        ToolScreen(tool: tool) {
+            Panel {
+                Seg(options: ["APA", "MLA"], selection: $style); Seg(options: ["كتاب", "موقع", "مقال"], selection: $kind)
+                Field(label: "المؤلف (اسم العائلة ثم الاسم)", text: $author); Field(label: "السنة", text: $year, kind: .numberPad)
+                Field(label: "العنوان", text: $title); Field(label: ["الناشر", "اسم الموقع", "اسم المجلة"][kind], text: $place)
+                if kind != 0 { Field(label: "الرابط", text: $url, kind: .URL) }
+            }
+            if !title.trimmingCharacters(in: .whitespaces).isEmpty {
+                TextResult(text: c)
+                PrimaryButton(title: "أضف إلى قائمة المراجع", icon: "plus") { if !list.contains(c) { list.append(c) }; title = ""; url = "" }
+            }
+            if !list.isEmpty { TextResult(text: list.sorted().joined(separator: "\n\n"), label: "قائمة المراجع (\(list.count))") }
+        }
+    }
+}
