@@ -69,6 +69,7 @@ final class UiFlowTests: XCTestCase {
             for t in tools {
                 let row = app.buttons["tool-\(t.id)"]
                 var n = 0; while !(row.exists && row.isHittable) && n < 20 { app.swipeUp(); n += 1 }
+                n = 0; while !(row.exists && row.isHittable) && n < 20 { app.swipeDown(); n += 1 }
                 guard row.exists else { problems.append("\(c.id)/\(t.id): not listed"); continue }
                 row.tap()
                 if !app.navigationBars[t.title].waitForExistence(timeout: 5) { problems.append("\(t.id): screen did not open") }
