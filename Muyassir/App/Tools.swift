@@ -57,6 +57,7 @@ enum Tools {
         Tool(id: "timetable", cats: ["study"], title: "الجدول الدراسي", sub: "حصص الأسبوع في جدول واحد", icon: "calendar.day.timeline.left", keys: "جدول دراسي حصص"),
         Tool(id: "exams", cats: ["study"], title: "جدول الاختبارات", sub: "مع عد تنازلي وتذكير", icon: "calendar.badge.clock", keys: "اختبارات امتحانات"),
         Tool(id: "homework", cats: ["study"], title: "تنظيم الواجبات", sub: "حسب المادة وموعد التسليم", icon: "checklist", keys: "واجبات"),
+        Tool(id: "groups", cats: ["study"], title: "القرعة وتقسيم المجموعات", sub: "اختيار طالب عشوائيا أو توزيع الفصل على مجموعات", icon: "person.3", keys: "قرعة عشوائي مجموعات فرق تقسيم طلاب سحب اسم"),
         Tool(id: "attendance", cats: ["study"], title: "متابعة الحضور", sub: "سجل حضور وغياب الطلاب", icon: "person.crop.circle.badge.checkmark", keys: "حضور غياب طلاب"),
         Tool(id: "grades", cats: ["study"], title: "كشف الدرجات", sub: "رصد درجات الطلاب وتصديرها Excel وPDF", icon: "list.number", keys: "درجات كشف رصد طلاب معلم"),
         Tool(id: "quiz_maker", cats: ["study"], title: "إنشاء الاختبارات", sub: "أسئلة اختيار وصح وخطأ إلى PDF", icon: "questionmark.square.dashed", keys: "انشاء اختبار اسئلة"),

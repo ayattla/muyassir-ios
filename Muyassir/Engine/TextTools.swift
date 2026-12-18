@@ -1,6 +1,16 @@
 import Foundation
 
 enum TextTools {
+    /// Clean name list: one per line, trimmed, no blanks or repeats.
+    static func names(_ s: String) -> [String] {
+        var seen = Set<String>(); return s.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
+    /// Shuffles and deals the names into n groups whose sizes differ by one at most.
+    static func groups(_ names: [String], _ n: Int) -> [[String]] {
+        let k = min(max(n, 1), max(names.count, 1)); let sh = names.shuffled()
+        return (0..<k).map { g in sh.enumerated().filter { $0.offset % k == g }.map(\.element) }
+    }
+
     struct Counts { let words, chars, charsNoSpaces, lines, sentences, paragraphs: Int; let readMinutes: Double }
     static func count(_ s: String) -> Counts {
         var words = 0

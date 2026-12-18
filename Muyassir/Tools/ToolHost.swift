@@ -45,6 +45,7 @@ struct ToolHost: View {
         case "exams": return AnyView(ExamsTool(tool: tool))
         case "homework": return AnyView(HomeworkTool(tool: tool))
         case "attendance": return AnyView(AttendanceTool(tool: tool))
+        case "groups": return AnyView(GroupsTool(tool: tool))
         case "quiz_maker": return AnyView(QuizMaker(tool: tool))
         case "worksheet": return AnyView(WorksheetTool(tool: tool))
         case "flashcards": return AnyView(FlashcardsTool(tool: tool))

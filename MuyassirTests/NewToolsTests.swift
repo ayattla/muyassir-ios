@@ -15,4 +15,10 @@ final class NewToolsTests: XCTestCase {
         let h = ImageEngine.merge([img(800, 600), img(400, 600)], vertical: false, gap: 0)
         XCTAssertEqual(h.size.width * h.scale, 1200); XCTAssertEqual(h.size.height * h.scale, 600)
     }
+    func testGroups() {
+        let n = TextTools.names("أحمد\n سارة \n\nأحمد\nخالد\nمنى\nفهد\nريم\nعلي")
+        XCTAssertEqual(n.count, 7)
+        let g = TextTools.groups(n, 3); XCTAssertEqual(g.map(\.count), [3, 2, 2]); XCTAssertEqual(Set(g.flatMap { $0 }), Set(n))
+        XCTAssertEqual(TextTools.groups(n, 20).count, 7)
+    }
 }

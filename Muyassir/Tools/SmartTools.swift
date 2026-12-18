@@ -436,3 +436,35 @@ struct Citation: View {
         }
     }
 }
+
+struct GroupsTool: View {
+    let tool: Tool
+    @State var text = Store.shared.obj("groups").s("names")
+    @State var mode = 0; @State var count = "4"; @State var picked: String?; @State var used: [String] = []; @State var result: [[String]] = []
+    var body: some View {
+        let names = TextTools.names(text)
+        ToolScreen(tool: tool) {
+            Panel {
+                Field(label: "أسماء الطلاب (اسم في كل سطر)", text: $text, lines: 8)
+                Text("\(names.count) اسم").font(.plex(.subheadline)).foregroundStyle(Brand.text2)
+                Seg(options: ["سحب اسم", "عدد المجموعات", "عدد الطلاب في المجموعة"], selection: $mode)
+            }
+            .onChange(of: text) { _, v in Store.shared.saveObj("groups", ["names": v]); result = [] }
+            .onChange(of: mode) { _, _ in result = [] }
+            if mode == 0 {
+                PrimaryButton(title: "اسحب اسما", icon: "shuffle", enabled: !names.isEmpty) {
+                    Store.shared.used(tool.id)
+                    var left = names.filter { !used.contains($0) }; if left.isEmpty { used = []; left = names }
+                    if let p = left.randomElement() { picked = p; used.append(p) }
+                }
+                if let p = picked { ResultCard(main: ("الاسم", p), rows: [("سحب قبل", "\(used.count) من \(names.count)")]) }
+            } else {
+                Panel { Field(label: mode == 1 ? "عدد المجموعات" : "عدد الطلاب في كل مجموعة", text: $count, kind: .numberPad) }
+                PrimaryButton(title: "وزع الآن", icon: "person.3", enabled: names.count >= 2 && (Int(count) ?? 0) > 0) {
+                    let c = Int(count) ?? 1; result = TextTools.groups(names, mode == 1 ? c : (names.count + c - 1) / c)
+                }
+                if !result.isEmpty { TextResult(text: result.enumerated().map { "المجموعة \($0.offset + 1) (\($0.element.count)):\n" + $0.element.joined(separator: "\n") }.joined(separator: "\n\n")) }
+            }
+        }
+    }
+}
